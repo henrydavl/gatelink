@@ -1,3 +1,4 @@
+#if os(macOS)
 import CryptoKit
 import Foundation
 
@@ -181,3 +182,4 @@ public struct Updater: Sendable {
         try process.run()
     }
 }
+#endif

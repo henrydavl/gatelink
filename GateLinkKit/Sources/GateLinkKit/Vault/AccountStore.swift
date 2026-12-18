@@ -13,6 +13,13 @@ public struct AccountStore: Sendable {
         return support.appending(path: "GateLink", directoryHint: .isDirectory).appending(path: "accounts.json")
     }
 
+    /// Shared container location for app extensions when an App Group is available.
+    public static func appGroupURL(_ groupIdentifier: String) -> URL? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupIdentifier)?
+            .appending(path: "GateLink", directoryHint: .isDirectory)
+            .appending(path: "accounts.json")
+    }
+
     public func load() throws -> [Account] {
         guard FileManager.default.fileExists(atPath: fileURL.path) else { return [] }
         do {

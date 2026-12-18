@@ -1,3 +1,4 @@
+#if os(macOS)
 import CryptoKit
 import Foundation
 import Testing
@@ -83,3 +84,4 @@ final class StubProtocol: URLProtocol {
 
     override func stopLoading() {}
 }
+#endif

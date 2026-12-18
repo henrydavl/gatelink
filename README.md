@@ -35,8 +35,9 @@ Connect fails with a message and you can log in to GlobalProtect by hand.
 
 | Path | What it is |
 |------|------------|
-| `GateLink/` | The SwiftUI app: menu bar popover, Add Account and password windows |
-| `GateLinkKit/` | Swift package with all logic, unit-tested with `swift test` |
+| `GateLink/` | The macOS SwiftUI app: menu bar popover, Add Account and password windows |
+| `GateLinkiOS/` | The iOS SwiftUI app: Keychain vault, camera QR scanner, expiring clipboard and Shortcuts intents |
+| `GateLinkKit/` | Swift package with shared logic, unit-tested with `swift test` |
 | `GateLinkKit/Sources/GateLinkKit/GlobalProtect` | The login flow and the Accessibility calls into GlobalProtect |
 | `GateLinkKit/Sources/GateLinkKit/OTP` | Base32, RFC 6238 TOTP, `otpauth://` parsing, QR reading (Vision) |
 | `GateLinkKit/Sources/GateLinkKit/Vault` | Accounts, Keychain secret store, Touch ID gate |
@@ -57,6 +58,20 @@ swift test --package-path GateLinkKit
 
 To work in Xcode, run `xcodegen generate` and open `GateLink.xcodeproj`. The tests
 need no VPN: the login flow runs against a fake GlobalProtect.
+
+### iOS (sideload with a Free Personal Team)
+
+1. Run `xcodegen generate` and open `GateLink.xcodeproj`.
+2. Select the **GateLinkiOS** target → **Signing & Capabilities**, pick your
+   Personal Team, and set a unique Bundle Identifier (or put `DEVELOPMENT_TEAM`
+   and `GATELINK_IOS_BUNDLE_ID` in `GateLinkiOS/Signing.local.xcconfig`).
+3. Build and run on your iPhone, then trust your developer certificate under
+   **Settings > General > VPN & Device Management**.
+4. Add your 2FA QR code and VPN password in GateLink, then create a 2-step
+   Shortcut (**GateLink: Copy VPN Login** → **Open App: GlobalProtect**) and pin
+   it to Control Center or your Home Screen. One tap unlocks with Face ID,
+   copies `<password><fresh 6-digit code>` to a local-only 30-second clipboard,
+   and opens GlobalProtect ready to paste into **Password**.
 
 ## Security model
 

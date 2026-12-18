@@ -3,6 +3,7 @@ options:
   bundleIdPrefix: com.gatelink
   deploymentTarget:
     macOS: "14.0"
+    iOS: "17.0"
   createIntermediateGroups: true
 
 packages:
@@ -46,3 +47,45 @@ targets:
         ENABLE_HARDENED_RUNTIME: NO
         ENABLE_USER_SCRIPT_SANDBOXING: NO
         COMBINE_HIDPI_IMAGES: YES
+
+  GateLinkiOS:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    configFiles:
+      Debug: GateLinkiOS/Signing.xcconfig
+      Release: GateLinkiOS/Signing.xcconfig
+    sources:
+      - path: GateLink/Views/SharedViews.swift
+      - path: GateLinkiOS
+        excludes:
+          - Info.plist
+          - "*.xcconfig"
+    dependencies:
+      - package: GateLinkKit
+    info:
+      path: GateLinkiOS/Info.plist
+      properties:
+        CFBundleDisplayName: GateLink
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.utilities
+        LSApplicationQueriesSchemes:
+          - shortcuts
+        NSCameraUsageDescription: GateLink uses the camera to scan your 2FA QR code.
+        NSFaceIDUsageDescription: GateLink uses Face ID before reading your 2FA secret and VPN password.
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(GATELINK_IOS_BUNDLE_ID)
+        PRODUCT_NAME: GateLink
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic

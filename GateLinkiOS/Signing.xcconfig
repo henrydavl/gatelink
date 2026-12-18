@@ -1,0 +1,11 @@
+// Signing settings for GateLinkiOS.
+//
+// Works with a Free Personal Team out of the box:
+// - Either pick your Personal Team in Xcode > GateLinkiOS > Signing & Capabilities, or
+// - Create GateLinkiOS/Signing.local.xcconfig (gitignored) with:
+//     DEVELOPMENT_TEAM = YOURTEAMID
+//     GATELINK_IOS_BUNDLE_ID = com.yourname.gatelink
+//
+// Free Apple accounts require a globally unique bundle identifier across all Apple developers.
+GATELINK_IOS_BUNDLE_ID = com.henrydavl.gatelink
+#include? "Signing.local.xcconfig"

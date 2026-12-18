@@ -1,3 +1,4 @@
+#if os(macOS)
 import AppKit
 import ApplicationServices
 import Security
@@ -146,3 +147,4 @@ public final class AccessibleGlobalProtect: GlobalProtectUI {
         AXUIElementSetAttributeValue(element, "AXValue" as CFString, value as CFString) == .success
     }
 }
+#endif

@@ -16,9 +16,11 @@ public protocol SecretStore: Sendable {
 /// secret; see ``Vault``.
 public struct KeychainSecretStore: SecretStore {
     public let service: String
+    public let accessGroup: String?
 
-    public init(service: String = "com.gatelink.app.account") {
+    public init(service: String = "com.gatelink.app.account", accessGroup: String? = nil) {
         self.service = service
+        self.accessGroup = accessGroup
     }
 
     public func secret(for id: UUID) throws -> AccountSecret? {
@@ -47,6 +49,9 @@ public struct KeychainSecretStore: SecretStore {
             var add = baseQuery(for: id)
             add[kSecValueData as String] = data
             add[kSecAttrLabel as String] = "GateLink VPN account"
+            #if os(iOS)
+            add[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+            #endif
             status = SecItemAdd(add as CFDictionary, nil)
         }
         guard status == errSecSuccess else { throw keychainError(status, action: "save") }
@@ -60,16 +65,23 @@ public struct KeychainSecretStore: SecretStore {
     }
 
     private func baseQuery(for id: UUID) -> [String: Any] {
-        [
+        var query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: id.uuidString,
         ]
+        if let accessGroup, !accessGroup.isEmpty {
+            query[kSecAttrAccessGroup as String] = accessGroup
+        }
+        return query
     }
 
     private func keychainError(_ status: OSStatus, action: String) -> GateLinkError {
         if status == errSecUserCanceled || status == errSecAuthFailed {
             return GateLinkError("Keychain access was denied.")
+        }
+        if status == errSecInteractionNotAllowed {
+            return GateLinkError("Unlock this device before accessing saved VPN credentials.")
         }
         let detail = SecCopyErrorMessageString(status, nil) as String? ?? "OSStatus \(status)"
         return GateLinkError("Could not \(action) the account in the Keychain: \(detail)")
